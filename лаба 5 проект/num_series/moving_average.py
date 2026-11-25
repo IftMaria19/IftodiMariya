@@ -5,15 +5,17 @@ from typing import List, Sequence
 # validate
 def check_window(window, n):
     'Проверка окна'
-    try:
-        is_positive_window = (int(window)>=1) and window <= n
-    except (TypeError, ValueError) as err:
-            raise ValueError(
-                f'window должно быть положительным целым числом'
-                f'(получено: {window!r}; причина: {err.args[0]})'
-            ) from err
-    if not is_positive_window:
+    # 1. Проверка на тип (не bool и не дробное)
+    if not isinstance(window, int) or isinstance(window, bool):
         raise ValueError(f'должно быть целым числом (получено {window!r})')
+        
+    # 2. Проверка, что окно положительное
+    if window < 1:
+        raise ValueError(f'должно быть положительным (получено {window!r})')
+        
+    # 3. Проверка, что окно не больше длины ряда (ВАЖНО: тест ждет слово "длины")
+    if window > n:
+        raise ValueError(f'окно больше длины ряда (получено {window}, длина {n})')
 
 def simple_moving_average(data, window):
     n=len(data)

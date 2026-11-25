@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import List, Union
  
 PathLike = Union[str, Path]
-_SEPARATORS = re.compile(r"[;:\s]+")
+_SEPARATORS = re.compile(r"[;:,\s]+")
  
 def load_series_txt(path: PathLike) -> List[float]:
     """Читает числа из .txt — по одному на строку."""
@@ -57,15 +57,20 @@ def load_series_csv(path: PathLike) -> List[float]:
  
                 # Пропускаем заголовок: первая строка, где первое поле не число
                 try:
-                    values = [float(t) for t in tokens]
+                    # Добавляем очистку от запятых!
+                    values = [float(t.replace(',', '.')) for t in tokens]
+                    result.extend(values)  # <--- Здесь всё правильно (с отступом)
+
                 except ValueError:
-                    if lineno == 1:
-                        continue  # считаем это заголовком
+                    # Если это самая первая строка с данными, и мы не распознали текст,
+                    # или если мы вообще еще не нашли чисел - пропускаем заголовок
+                    if not result:
+                        continue  # <--- Обязательно с отступом!
+
                     raise ValueError(
-                        f"{file_path}:{lineno}: строка '{line}' содержит "
-                        f"нечисловые значения"
+                    f"{file_path}:{lineno}: строка '{line}' содержит "
+                    f"нечисловые значения"
                     )
-                result.extend(values)
     except OSError as err:
         raise ValueError(f"Не удалось прочитать файл {file_path}: {err}") from err
  

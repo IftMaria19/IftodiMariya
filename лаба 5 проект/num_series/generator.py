@@ -26,7 +26,7 @@ def random_series(n: int,
     if low >= high:
         raise ValueError (f'low должно быть меньше high (получено: {low} >= {high})')
     rng = random.Random(seed)
-    return [rng.randint(low, high) for _ in range(n)]
+    return [rng.randint(int(low), int(high)) for _ in range(n)]
 
 def sine_series(n: int,
                 amplitude: float = 1.0,
@@ -51,6 +51,16 @@ def trend_series(n: int,
     rng = random.Random(seed)
     return [start + step * i + (rng.uniform(-noise, noise) if noise else 0.0)
     for i in range(n)]
+
+def int_random_series(n: int, low: int = -50, high: int = 50, seed: int = None) -> List[int]:
+    """Генерирует ряд из n целых чисел в диапазоне [low, high]."""
+    _validate_n(n)
+    if low >= high:
+        raise ValueError(f'low должно быть меньше high (получено: {low} >= {high})')
+    
+    import random # Если random не импортирован в начале файла
+    rng = random.Random(seed)
+    return [rng.randint(int(low), int(high)) for _ in range(n)]
 
 
 
