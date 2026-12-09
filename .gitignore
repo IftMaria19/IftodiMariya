@@ -1,0 +1,11 @@
+# Байт-код Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Кэш pytest
+.pytest_cache/
+
+# Файлы виртуального окружения
+.venv/
+venv/

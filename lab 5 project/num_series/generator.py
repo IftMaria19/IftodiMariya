@@ -1,6 +1,11 @@
 # validate
 def _validate_n(n: int) -> None:
     "Проверка, что n - положительное число"
+
+    "1. Явная проверка на bool"
+    if isinstance(n, bool):
+        raise ValueError(f'должно быть целым числом, а не логическим (получено {n!r})')
+
     try:
         is_positive_int = (n>0) and (int(n)==n)
     except (TypeError, ValueError) as err:
