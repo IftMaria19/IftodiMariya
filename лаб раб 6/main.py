@@ -48,7 +48,7 @@ def cmd_delete(reg):
     print("удалено" if reg.delete(sid) else "такого ID нет") 
  
 def cmd_list_all(reg): 
-    ids = sort_ids(reg, reg.all_ids(), "date") 
+    ids = sort_by_keys(reg, ids, "date")
     print(table(reg, ids) if ids else "реестр пуст") 
     print(f"записей: {len(ids)}") 
  
@@ -64,12 +64,25 @@ def cmd_add_ref(reg):
     except KeyError as exc: 
         print(f"ошибка: {exc}") 
         return 
-    print("добавлено" if added else "уже есть") 
+    print("добавлено" if added else "уже есть")
+
+def cmd_remove_ref(reg): 
+    name = ask("Справочник (products/statuses/transports): ") 
+    if name not in DICTS:
+        print("нет такого справочника") 
+        return 
+    value = ask("Значение: ") 
+    try: 
+        ok, reason = reg.remove_reference(name, value) 
+    except KeyError as exc: 
+        print(f"ошибка: {exc}") 
+        return 
+    print("удалено" if ok else f"отказ: {reason}") 
  
 def cmd_search(reg): 
     print("Пустой критерий = не учитывать.") 
     product = ask("Продукт: ") or None 
-    dest = ask("Пункт назначения: ") or None 
+    dest = ask("Пункт назначения(подстрока): ") or None 
     status = ask("Статус: ") or None 
     d_from = ask("Дата с: ") or None 
     d_to = ask("Дата по: ") or None 
@@ -90,13 +103,40 @@ def cmd_sort(reg):
 "date" 
     second = ask("Второй ключ (Enter = нет): ") or None 
     direction = ask("Направление (asc/desc) [asc]: ") or "asc" 
-    try: 
-        ids = sort_by_keys(reg, reg.all_ids(), key, *([] if second is None else [second]), 
-                           reverse=(direction == "desc")) 
+    try:
+        ids = sort_by_keys(reg, reg.all_ids(), keys=keys_to_sort, reverse=(direction == "desc"))
     except ValueError as exc: 
         print(exc) 
         return 
     print(table(reg, ids)) 
+
+def cmd_edit(reg): 
+    try: 
+        sid = int(ask("ID записи: ")) 
+    except ValueError: 
+        print("ID - целое число") 
+        return 
+    rec = reg.get(sid) 
+    if rec is None: 
+        print("запись не найдена") 
+        return 
+    fields = {} 
+    fields["date"] = ask(f"Дата [{rec['date']}]: ") or rec["date"] 
+    fields["product"] = ask(f"Продукт [{rec['product']}]: ") or rec["product"] 
+    vol = ask(f"Объём [{rec['volume']}]: ") or str(rec["volume"]) 
+    fields["volume"] = float(vol) 
+    fields["destination"] = ask(f"Пункт назначения [{rec['destination']}]: ") or 
+    rec["destination"] 
+    fields["transport"] = ask(f"Транспорт [{rec['transport']}]: ") or rec["transport"] 
+    fields["status"] = ask(f"Статус [{rec['status']}]: ") or rec["status"] 
+    try: 
+        new_rec = make_shipment(sid, fields["date"], fields["product"], fields["volume"], 
+                    fields["destination"], fields["transport"], fields["status"]) 
+    except (ValueError, KeyError) as exc: 
+        print(f"ошибка: {exc}") 
+        return 
+    reg.edit(sid, **{k: v for k, v in new_rec.items() if k != "id"}) 
+    print("запись обновлена")
  
 def cmd_summary(reg): 
     ids = reg.all_ids() 
@@ -112,6 +152,16 @@ def cmd_summary(reg):
         print(f" {status:<12} {tons:,.0f}".replace(",", " ")) 
     print(f"Уникальных пунктов назначения: {s['unique_destinations']} " 
           f"(из {s['shipments']} записей)") 
+
+def cmd_export(reg): 
+    ids = reg.all_ids() 
+    if not ids: 
+        print("реестр пуст — экспорт отклонён") 
+        return 
+    if export_summary(reg, ids): 
+        print("сводка записана в summary.json") 
+    else: 
+        print("не удалось записать сводку")
  
 def main(): 
     ap = argparse.ArgumentParser() 
@@ -139,7 +189,9 @@ def main():
     for k, (label, _) in menu.items(): 
         print(f" {k}. {label}") 
     choice = input("\\> ").strip() 
-    if choice == "0": 
+    if choice == "0":
+        cmd_export(reg)
+    elif choice == "q":
         break 
     _, fn = menu.get(choice, (None, None)) 
     if fn is None: 
