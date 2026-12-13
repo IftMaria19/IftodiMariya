@@ -33,4 +33,4 @@ def binary_search(reg, sorted_ids, key, target):
             lo = mid + 1 
         else: 
             hi = mid - 1 
-        return None
+    return None

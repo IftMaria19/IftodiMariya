@@ -2,6 +2,7 @@
  
 import json 
 import os 
+from models import DICTS, remove_reference as remove_from_models
  
 class Registry: 
     def __init__(self, path="shipments.json"): 
@@ -16,7 +17,8 @@ class Registry:
         # Меню 8. Отказ с текстом причины при наличии ссылок. 
         if name not in DICTS:
             raise KeyError(f"нет такого справочника: {name!r}") 
-        used = [] 
+        used = []
+        count = 0
         if name == "products":
             ids = self.by_product.get(value, set()) 
             if ids:
@@ -31,7 +33,7 @@ class Registry:
             used.append(f"records: {count} записей (индекса нет)") 
         if used:
             return False, "значение используется — " + "; ".join(used) 
-        ok = remove_reference(name, value)   # models: диск, не индексы 
+        ok = remove_from_models(name, value)   # models: диск, не индексы 
         return ok, "" if ok else "значения нет в справочнике"
     
     def edit(self, shipment_id, **fields): 

@@ -14,10 +14,10 @@ def by_destination(reg, value):
     # это перестройка (ротация) словаря, а не индекс. Честный ответ — 
     # проход по records с `in`, O(n) на запрос. 
     needle = value.strip().lower()
-    if not needle: 
+    if not needle:
         return set() 
-    return {sid for sid, rec in reg.records.items() 
-        if needle in rec["destination"].lower()}  
+    return {sid for sid, rec in reg.records.items()
+            if needle in rec["destination"].lower()}  
 
 def by_destination_exact(reg, value): 
     # Точный индекс «значение -> множество id»: один dict.get, O(1). 
@@ -31,14 +31,14 @@ def by_date_range(reg, date_from, date_to):
     for sid, rec in reg.records.items():
         if date_from <= rec["date"] <= date_to:
             ids.add(sid) 
-        return ids 
+    return ids 
 
 def by_volume_range(reg, lo, hi): 
     ids = set() 
     for sid, rec in reg.records.items(): 
         if lo <= rec["volume"] <= hi: 
             ids.add(sid) 
-        return ids 
+    return ids 
 
 def multi(reg, *, product=None, destination=None, status=None, 
 date_from=None, date_to=None, volume_lo=None, volume_hi=None):

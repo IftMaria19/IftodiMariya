@@ -1,11 +1,11 @@
 # Тесты без pytest: только assert и счётчик. Запуск: python test_dispatch.py 
-import json 
 import os 
 from models import make_shipment, add_reference, PRODUCTS, DICTS
 from storage import Registry 
 from search import multi, by_product, by_status, by_destination 
 from sorting import sort_by_keys, binary_search 
-from report import summary, export_summary 
+from report import summary, export_summary
+import json
 
 TEST_JSON = "shipments_test.json" 
 
@@ -80,6 +80,7 @@ def t05_shipment_after_refill():
 
 def t06_destination_substring():          
     # 5.2 №3: проход по records 
+    print("DEBUG:", by_destination(reg, "Омск"), by_destination(reg, "Войновка"))
     assert by_destination(reg, "Омск") == {1, 3} 
     assert by_destination(reg, "Войновка") == {2} 
     assert by_destination(reg, "zzz") == set() 

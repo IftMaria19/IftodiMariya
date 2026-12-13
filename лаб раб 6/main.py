@@ -1,4 +1,4 @@
-Листинг 6 — main.py (меню, seed, команда 7 «Пополнить справочник») 
+"""Листинг 6 — main.py (меню, seed, команда 7 «Пополнить справочник»)"""
 """Консольное меню диспетчерской.""" 
 import argparse 
 from models import make_shipment, add_reference, DICTS, PRODUCTS, STATUSES, TRANSPORT 
