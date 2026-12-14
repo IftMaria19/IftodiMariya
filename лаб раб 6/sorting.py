@@ -7,8 +7,10 @@ def sort_ids(reg, ids, key="date", reverse=False):
         raise ValueError(f"неизвестный ключ сортировки: {key!r}") 
     return sorted(ids, key=lambda sid: reg.records[sid][key], reverse=reverse) 
 
-def sort_by_keys(reg, ids, *keys, reverse=False): 
-    """Сортировка по нескольким полям: ключ — кортеж значений.""" 
+def sort_by_keys(reg, ids, *keys, reverse=False, **kwargs): 
+    """Сортировка по нескольким полям: ключ — кортеж значений."""
+    if not keys and "keys" in kwargs:
+        keys = tuple(kwargs["keys"]) 
     for k in keys: 
         if k not in KEYS: 
             raise ValueError(f"неизвестный ключ сортировки: {k!r}") 

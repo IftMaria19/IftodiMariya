@@ -144,7 +144,7 @@ def t11_new_ops():
 
 # --- Прогон тестов ---
 for fn in (t01_multi_empty, t02_multi_one_criterion, t03_copy_not_link, 
-           t04_add_reference_twice, t05_shipment_after_refill, t06_destination_substring, 
+           t04_add_reference_twice, t06_destination_substring, t05_shipment_after_refill, 
            t08_volume_bounds, t09_summary_full, t10_persistence, 
            t07_delete_last_id, t11_new_ops): 
     check(fn.__name__, fn) 

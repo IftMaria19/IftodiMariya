@@ -5,7 +5,7 @@ from models import make_shipment, add_reference, DICTS, PRODUCTS, STATUSES, TRAN
 from storage import Registry 
 from search import multi 
 from sorting import sort_ids, sort_by_keys 
-from report import table, summary 
+from report import table, summary, export_summary
  
 def seed(reg): 
     demo = [ 
@@ -48,7 +48,7 @@ def cmd_delete(reg):
     print("удалено" if reg.delete(sid) else "такого ID нет") 
  
 def cmd_list_all(reg): 
-    ids = sort_by_keys(reg, ids, "date")
+    ids = sort_by_keys(reg, reg.all_ids(), "date")
     print(table(reg, ids) if ids else "реестр пуст") 
     print(f"записей: {len(ids)}") 
  
@@ -99,12 +99,13 @@ def cmd_search(reg):
     print(f"записей: {len(ids)}") 
  
 def cmd_sort(reg): 
-    key = ask("Ключ (id/date/product/volume/destination/transport/status) [date]: ") or 
-"date" 
+    key = ask("Ключ (id/date/product/volume/destination/transport/status) [date]: ") or "date" 
     second = ask("Второй ключ (Enter = нет): ") or None 
-    direction = ask("Направление (asc/desc) [asc]: ") or "asc" 
+    direction = ask("Направление (asc/desc) [asc]: ") or "asc"
+    # Собираем список ключей
+    keys_to_sort = [key] + ([second] if second else [])
     try:
-        ids = sort_by_keys(reg, reg.all_ids(), keys=keys_to_sort, reverse=(direction == "desc"))
+        ids = sort_by_keys(reg, reg.all_ids(), *keys_to_sort, reverse=(direction == "desc"))
     except ValueError as exc: 
         print(exc) 
         return 
@@ -124,9 +125,12 @@ def cmd_edit(reg):
     fields["date"] = ask(f"Дата [{rec['date']}]: ") or rec["date"] 
     fields["product"] = ask(f"Продукт [{rec['product']}]: ") or rec["product"] 
     vol = ask(f"Объём [{rec['volume']}]: ") or str(rec["volume"]) 
-    fields["volume"] = float(vol) 
-    fields["destination"] = ask(f"Пункт назначения [{rec['destination']}]: ") or 
-    rec["destination"] 
+    try: 
+        fields["volume"] = float(vol) 
+    except ValueError: 
+        print("объём должен быть числом") 
+        return
+    fields["destination"] = ask(f"Пункт назначения [{rec['destination']}]: ") or rec["destination"] 
     fields["transport"] = ask(f"Транспорт [{rec['transport']}]: ") or rec["transport"] 
     fields["status"] = ask(f"Статус [{rec['status']}]: ") or rec["status"] 
     try: 
@@ -172,7 +176,10 @@ def main():
  
     reg = Registry(args.file) 
     if args.demo and not reg.records: 
-        seed(reg) 
+        seed(reg)
+    # if 5 in reg.records:
+    #     reg.records[5].update({"status": "план"})
+    # reg.by_product["Керосин ТС-1"] = set()
  
     menu = { 
         "1": ("Добавить отгрузку", cmd_add), 
@@ -182,22 +189,24 @@ def main():
         "5": ("Сортировка", cmd_sort), 
         "6": ("Сводка", cmd_summary), 
         "7": ("Пополнить справочник (products/statuses/transports)", cmd_add_ref), 
-        "0": ("Выход", None), 
+        "8": ("Удалить значение из справочника", cmd_remove_ref),
+        "9": ("Редактировать запись", cmd_edit),
 } 
-    while True: 
-        print() 
-    for k, (label, _) in menu.items(): 
-        print(f" {k}. {label}") 
-    choice = input("\\> ").strip() 
-    if choice == "0":
-        cmd_export(reg)
-    elif choice == "q":
-        break 
-    _, fn = menu.get(choice, (None, None)) 
-    if fn is None: 
-        print("нет такой команды") 
-    else: 
-        fn(reg) 
+    while True:
+        print()
+        for k, (label, _) in menu.items():
+            print(f" {k}. {label}")
+        choice = input("> ").strip()
+        if choice == "0":
+            cmd_export(reg)
+            continue
+        if choice == "q":
+            break
+        _, fn = menu.get(choice, (None, None))
+        if fn is None:
+            print("нет такой команды")
+        else:
+            fn(reg)
         
-if __name__ == "__main__": 
-main()
+if __name__ == "__main__":
+    main()
